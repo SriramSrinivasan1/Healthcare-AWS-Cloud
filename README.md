@@ -24,7 +24,7 @@ Health systems share patient records in a standard format called **FHIR**, where
 - What share of hypertension patients are on first-line medications?
 - Which patients have high blood sugar (HbA1c > 6.5%) but no diabetes diagnosis on record?
 
-**The goal:** replace a manual, run-it-yourself workflow with one where new files process themselves the moment they arrive, and clinicians can ask questions without writing SQL.
+**The goal:** Replace a manual, run-it-yourself workflow with one where new files process themselves the moment they arrive, and clinicians can ask questions without writing SQL.
 
 ---
 
