@@ -10,6 +10,8 @@ A cloud pipeline that takes raw patient records, cleans them automatically, and 
 
 **112 synthetic patients · 3,418 diagnoses · 3,221 prescriptions · 34,024 lab & vital readings**
 
+![Clinical Data Lakehouse Assistant](images/chatbot_1.png)
+
 > All patient records are 100% synthetic, generated with [Synthea™](https://synthetichealth.github.io/synthea/). No real patient data is used.
 
 🎥 **[Watch the 5-Minute Walkthrough](#)** *(Add your Loom link here)*
@@ -24,7 +26,7 @@ Health systems share patient records in a standard format called **FHIR**, where
 - What share of hypertension patients are on first-line medications?
 - Which patients have high blood sugar (HbA1c > 6.5%) but no diabetes diagnosis on record?
 
-**The goal:** Replace a manual, run-it-yourself workflow with one where new files process themselves the moment they arrive, and clinicians can ask questions without writing SQL.
+**The goal:** replace a manual, run-it-yourself workflow with one where new files process themselves the moment they arrive, and clinicians can ask questions without writing SQL.
 
 ---
 
@@ -52,6 +54,24 @@ Three saved views prepare the data for analysis: one keeps only chronic conditio
 **4. Ask questions in plain English.**
 Claude (on Amazon Bedrock) turns the question into a SQL query, runs it on Athena, and writes a short plain-English answer from the results. A Streamlit chat app puts it all in a simple interface, with an optional panel to see the SQL and how long each step took.
 
+![Example answer from the assistant](images/chatbot_2.png)
+
+---
+
+## 💻 Running from the Terminal
+
+The same pipeline also runs straight from the command line, in two versions:
+
+- **`text_to_sql.py`** shows what happens behind the scenes: the question, the SQL the AI wrote, and the raw results table.
+- **`text_to_sql_agent.py`** shows the full experience: a plain-English answer plus performance numbers for each step (time to write the SQL, time to run it, data read, and AI tokens used).
+
+Example: *"Break down the number of patients with anemia by gender and show their average age."*
+
+<p align="center">
+  <img src="images/agent_sql_q3.png" alt="text_to_sql.py output: generated SQL and results" width="49%">
+  <img src="images/agent_code_output_q3.png" alt="text_to_sql_agent.py output: plain-English answer and metrics" width="49%">
+</p>
+
 ---
 
 ## 🔒 Privacy & Safety
@@ -73,6 +93,13 @@ An automated test suite checks the assistant against 12 clinical questions with 
 | Attacks and data-fishing attempts blocked | **4 / 4** |
 | Average data read per question | **~355 KB** |
 
+<details>
+<summary>📋 View the full test run</summary>
+
+![Evaluation scorecard](images/eval_suite.png)
+
+</details>
+
 ### 🔍 Live Query Metrics
 
 Every answer in the chat app comes with a panel showing the SQL the AI wrote and three performance numbers, so you can see how long each step took and what it cost. Example from a live question about chronic conditions and average BMI:
@@ -82,6 +109,10 @@ Every answer in the chat app comes with a panel showing the SQL the AI wrote and
 | **LLM SQL Gen** | Time for Claude to write the SQL query | 3.2 s |
 | **Athena Execution** | Time for Athena to run the query | 4.3 s |
 | **Parquet Scanned** | Amount of data read, which drives Athena's cost | 686.9 KB |
+
+<p align="center">
+  <img src="images/chatbot_3.png" alt="Query metrics and generated SQL" width="70%">
+</p>
 
 ---
 
@@ -136,6 +167,7 @@ streamlit run app_ui.py
 ├── sql/
 │   ├── 01_create_tables.sql
 │   └── 02_create_views.sql
+├── text_to_sql.py           # Question → SQL → raw results (terminal)
 ├── text_to_sql_agent.py     # Question → SQL → answer
 ├── eval_suite.py            # Automated accuracy & safety tests
 ├── eval_results.json        # Latest test results
